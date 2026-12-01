@@ -81,11 +81,15 @@ kategori = st.sidebar.multiselect("Kategori", semua_kategori, default=semua_kate
 wilayah = st.sidebar.multiselect("Wilayah", semua_wilayah, default=semua_wilayah) 
 kata = st.sidebar.text_input("Cari produk", placeholder="mis. buku") 
  
-with st.sidebar.expander("Info lingkungan"): 
-    st.write(f"Sistem operasi: {platform.system()}") 
-    st.write(f"Python: {platform.python_version()}") 
-    st.write(f"Streamlit: {st.__version__}") 
-    st.write(f"pandas: {pd.__version__}") 
+with st.sidebar.expander("Info lingkungan"):
+    st.write(f"Sistem operasi: {platform.system()}")
+    st.write(f"Python: {platform.python_version()}")
+    st.write(f"Streamlit: {st.__version__}")
+    st.write(f"pandas: {pd.__version__}")
+    if st.secrets.get("LINGKUNGAN") == "server":
+        st.info("MODE SERVER")
+    else:
+        st.info("MODE LOKAL") 
  
 hasil = df[df["kategori"].isin(kategori) & df["wilayah"].isin(wilayah)] 
 if kata: 
