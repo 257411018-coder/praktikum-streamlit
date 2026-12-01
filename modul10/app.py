@@ -38,14 +38,24 @@ def muat_bawaan(path):
     return siapkan(pd.read_csv(path)) 
  
  
-# 2. Kode akses (opsional): aktif hanya bila KODE_AKSES ada di secrets 
-kode_benar = rahasia("KODE_AKSES") 
-if kode_benar: 
-    kode = st.sidebar.text_input("Kode akses", type="password") 
-    if kode != kode_benar: 
-        st.title("Dasbor Penjualan") 
-        st.info("Masukkan kode akses pada sidebar untuk membuka dasbor.") 
-        st.stop() 
+# 2. Kode akses bertingkat: admin dan tamu
+kode_akses_cfg = st.secrets.get("kode_akses", {})
+kode_admin = kode_akses_cfg.get("admin")
+kode_tamu = kode_akses_cfg.get("tamu")
+
+peran = None
+if kode_admin or kode_tamu:
+    kode = st.sidebar.text_input("Kode akses", type="password")
+    if kode == kode_admin and kode_admin:
+        peran = "admin"
+    elif kode == kode_tamu and kode_tamu:
+        peran = "tamu"
+    else:
+        st.title("Dasbor Penjualan")
+        st.info("Masukkan kode akses admin atau tamu pada sidebar untuk membuka dasbor.")
+        st.stop()
+else:
+    peran = "admin" 
  
 # 3. Sumber data: berkas bawaan atau unggahan pengguna 
 st.sidebar.header("Pengaturan") 
@@ -105,11 +115,13 @@ with kanan:
     tren = hasil.set_index("tanggal")["total"].resample("MS").sum().rename("omzet") 
     st.line_chart(tren) 
  
-st.subheader("Data Terfilter") 
-st.dataframe(hasil, hide_index=True) 
-st.download_button( 
-    "Unduh data terfilter (CSV)", 
-    data=hasil.to_csv(index=False).encode("utf-8"), 
-    file_name="penjualan_terfilter.csv", 
-    mime="text/csv", 
-)
+st.subheader("Data Terfilter")
+st.dataframe(hasil, hide_index=True)
+
+if peran == "admin":
+    st.download_button(
+        "Unduh data terfilter (CSV)",
+        data=hasil.to_csv(index=False).encode("utf-8"),
+        file_name="penjualan_terfilter.csv",
+        mime="text/csv",
+    )
